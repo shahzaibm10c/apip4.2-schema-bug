@@ -1,3 +1,7 @@
+###> JetBrains IDE settings ###
+.idea/
+/.idea
+###< JetBrains IDE settings ###
 
 ###> symfony/framework-bundle ###
 /.env.local
