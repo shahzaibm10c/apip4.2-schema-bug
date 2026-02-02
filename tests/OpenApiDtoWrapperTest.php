@@ -8,21 +8,19 @@ class OpenApiDtoWrapperTest extends ApiTestCase
 {
     protected static ?bool $alwaysBootKernel = true;
 
-    public function testDtoGreetingPropertyIsSelfReferencingBug(): void
+    public function testOpenApiDocumentationContainsSelfReferencingRefBug(): void
     {
-        $response = self::createClient()->request('GET', '/api/docs', [
-            'headers' => ['Accept' => 'application/vnd.openapi+json'],
-        ]);
+        self::bootKernel();
 
+        $response = self::createClient()->request('GET', '/api/docs', ['headers' => ['Accept' => 'application/vnd.openapi+json']]);
         $this->assertResponseIsSuccessful();
-        $json = $response->toArray(false);
+        $json = $response->toArray();
 
-        $ref = $json['components']['schemas']['Greeting.GreetingOverviewDto.jsonld-Advanced']
-        ['properties']['greeting']['$ref'];
-
-        $this->assertSame(
-            '#/components/schemas/Greeting.GreetingOverviewDto.jsonld-Advanced',
-            $ref
-        );
+        $this->assertArrayHasKey('Greeting', $json['components']['schemas']);
+        $this->assertArrayHasKey('id', $json['components']['schemas']['Greeting']['properties']);
+        $this->assertArrayHasKey('Greeting.GreetingOverviewDto.jsonld-Advanced', $json['components']['schemas']);
+        $this->assertArrayHasKey('greeting', $json['components']['schemas']['Greeting.GreetingOverviewDto.jsonld-Advanced']['properties']);
+        // This assertion demonstrates the bug: greeting references the DTO schema itself.
+        $this->assertEquals(['$ref' => '#/components/schemas/Greeting.GreetingOverviewDto.jsonld-Advanced'], $json['components']['schemas']['Greeting.GreetingOverviewDto.jsonld-Advanced']['properties']['greeting']);
     }
 }
